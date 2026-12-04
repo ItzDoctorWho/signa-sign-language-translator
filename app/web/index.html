@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signa</title>
+<meta name="description" content="Signa: live ASL sign recognition in the browser, rewritten as a readable sentence. Video never leaves your device.">
+<script>try { var t = localStorage.getItem("signa-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="signa.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="0" y="14" width="10" height="20" fill="#ff5429"/>
+        <rect x="12" y="6" width="10" height="28" fill="#2457ff"/>
+        <path d="M24 0h10v34H24z" fill="#d7f04a"/>
+        <circle cx="29" cy="9" r="5" fill="#171717"/>
+      </svg>
+      Signa
+    </div>
+    <nav>
+      <span>ASL · 250 signs</span>
+      <button class="small" id="theme" aria-label="Switch between light and dark mode">Light / Dark</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Beyond gestures. Into <em>meaning.</em></h1>
+      <p class="lede">Sign word by word to your camera. A model recognises each sign on your device, then a
+         local language model turns the words into a sentence you can read or hear.</p>
+    </div>
+    <div class="stats" aria-label="Accuracy on signers the model never saw">
+      <div><b>250</b><span>signs known</span></div>
+      <div><b><span id="acc">…</span></b><span>top-1 accuracy</span></div>
+      <div><b><span id="acc5">…</span></b><span>top-5 accuracy</span></div>
+    </div>
+  </section>
+
+  <main class="grid">
+    <section aria-labelledby="h-camera">
+      <div class="sec-head"><span class="n">01</span><h2 id="h-camera">Camera</h2>
+        <span class="tag empty" id="cam-status" role="status">Camera off</span></div>
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="placeholder" id="placeholder"><span>Press <b>Start camera</b> to begin, or load a landmark file.</span></div>
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span class="badge"><i></i><span id="badge-text">Listening</span></span>
+      </div>
+      <div class="controls">
+        <button class="primary" id="start">Start camera</button>
+        <button class="secondary" id="record" disabled>Record 2 seconds</button>
+        <label class="file"><input type="file" id="file" accept="application/json,.json"><span>or load a landmark JSON file</span></label>
+      </div>
+      <ul class="status">
+        <li><span class="dot" id="hand-dot"></span>hands <b id="hands">no</b></li>
+        <li>mode <b id="mode">auto: a sign ends when your hands drop</b></li>
+        <li>frames <b id="frames">0</b></li>
+        <li>model <b id="latency">loading</b></li>
+      </ul>
+      <p class="tip">Sit so your face and both hands are in view, sign at a normal pace, then lower your hands.
+         The model is right about three times in four, so check the guesses.</p>
+    </section>
+
+    <section aria-labelledby="h-sentence">
+      <div class="sec-head"><span class="n">02</span><h2 id="h-sentence">Sentence</h2>
+        <span class="tag empty" id="s-status"></span></div>
+      <div class="controls sentence-actions">
+        <button class="primary" id="s-start">Start sentence</button>
+        <button class="secondary" id="s-finish" disabled>Finish and rewrite</button>
+        <button id="s-clear" disabled>Clear</button>
+      </div>
+      <div class="words" id="s-words"><span class="empty">Press Start sentence, then sign word by word.</span></div>
+      <p class="tip">Fix a wrong word with its dropdown (top 5 guesses). Finish sends only the words to a local Ollama model.</p>
+
+      <div class="result" aria-live="polite">
+        <div class="sec-head" style="border:0;padding:0"><span class="n">03</span><h2>Translation</h2></div>
+        <div class="main-sentence" id="s-result"></div>
+        <p class="recognized">Recognised: <b id="s-recognized">nothing yet</b></p>
+        <div class="controls">
+          <button class="secondary" id="s-speak" disabled>Read out loud</button>
+          <button id="s-copy" disabled>Copy</button>
+          <button id="s-retry" disabled>Try again</button>
+          <label class="auto"><input type="checkbox" id="s-auto" checked> read automatically</label>
+        </div>
+      </div>
+
+      <div class="sec-head" style="margin-top:var(--s6)"><span class="n">04</span><h2>Last sign</h2></div>
+      <ol class="preds" id="preds"><li class="empty">Nothing yet.</li></ol>
+      <div class="history" id="history"></div>
+
+      <div class="sec-head" style="margin-top:var(--s6)"><span class="n">05</span><h2>Recent</h2></div>
+      <ul class="recent" id="recent"><li class="empty">No sentences yet.</li></ul>
+
+      <details>
+        <summary>The 250 signs it knows</summary>
+        <input type="search" id="search" placeholder="Search signs" aria-label="Search signs">
+        <div class="signs" id="signs"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    By Med Helmi Essouaied and Nada Dridi.
+    Trained on the Google Isolated Sign Language Recognition competition data (CC BY 4.0).
+    A research demo, not an interpreter.
+  </footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629/holistic.js" crossorigin="anonymous"></script>
+<script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+services:
+  api:
+    build: .
+    image: islr:latest
+    ports: ["8030:8030"]      # API docs at /docs, webcam demo at /demo/
+    environment:
+      OLLAMA_URL: http://host.docker.internal:11434   # Ollama on the host, for sentence mode
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+    volumes:
+      - ./models:/app/models:ro

@@ -1,0 +1,13 @@
+.venv/
+/data/
+/models/
+/reports/
+/mlruns/
+tests/
+**/__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+*.md
+!README.md

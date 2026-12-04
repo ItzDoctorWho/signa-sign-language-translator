@@ -1,0 +1,59 @@
+/* Signa design tokens: the only place colours, type and spacing are defined. */
+:root {
+  /* brand palette */
+  --carbon: #171717;
+  --paper: #f4f0e8;
+  --orange: #ff5429;
+  --cobalt: #2457ff;
+  --lime: #d7f04a;
+  --concrete: #a6a39b;
+
+  /* type */
+  --font-display: "Space Grotesk", "Sora", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* spacing + shape (square corners by default; one soft radius for the camera only) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px; --s7: 72px;
+  --line-w: 2px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 180ms;
+
+  /* light theme (default) */
+  --bg: var(--paper);
+  --ink: var(--carbon);
+  --surface: #ebe6db;          /* contrasting block on paper */
+  --muted: #5b5851;            /* 6.2:1 on paper */
+  --rule: var(--carbon);
+  --faint-rule: #cfc9bc;
+  --action: var(--orange);     /* primary button fill */
+  --on-action: var(--carbon);  /* 6:1 on orange; white would fail AA */
+  --link: var(--cobalt);       /* 5.4:1 on paper */
+  --secondary: var(--cobalt);  /* secondary button fill */
+  --on-secondary: var(--paper);
+  --live: var(--lime);
+  --on-live: var(--carbon);
+  --warn: #b3260e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--carbon);
+    --ink: var(--paper);
+    --surface: #232323;
+    --muted: var(--concrete);  /* 6.4:1 on carbon */
+    --rule: var(--paper);
+    --faint-rule: #3a3a3a;
+    --link: #8fa8ff;           /* cobalt tint, 7:1 on carbon */
+    --warn: #ff8a6b;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: var(--carbon);
+  --ink: var(--paper);
+  --surface: #232323;
+  --muted: var(--concrete);
+  --rule: var(--paper);
+  --faint-rule: #3a3a3a;
+  --link: #8fa8ff;
+  --warn: #ff8a6b;
+}

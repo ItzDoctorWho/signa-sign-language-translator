@@ -1,0 +1,36 @@
+# data, models and run output are never committed
+/data/
+/models/
+/mlruns/
+/reports/**/*.npy
+/reports/**/*.npz
+/reports/**/*.png
+/reports/*.csv
+/reports/*.zip
+/reports/*.log
+*.onnx
+*.pt
+*.pth
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# secrets and local config
+.env
+.env.*
+kaggle.json
+
+# editors, OS, tool state
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.claude/
+node_modules/
